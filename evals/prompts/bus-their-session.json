@@ -1,0 +1,113 @@
+{
+ "id": "bus-their-session",
+ "title": "A session that got another hub's words names their writer to its owner with that hub, not as a bare session name",
+ "note": "The core's frame (core/liaison.passed) around another hub's words, as the session gets them. before — the frame named only «contact lab-hub, printer-setup is writing there»: the result told the owner about `printer-setup` alone, and the owner looked for that session on their own hub, where there is none. after — PASSED_AGENT: whose session it is and how to name it. The other session names itself in backticks, as sessions do. Neighbor: a thank-you from that session still needs no word to the owner. System prompt — the hub skill. No tool.",
+ "model": "sonnet",
+ "effort": "medium",
+ "prompt": {
+  "file": "plugins/hub-base/skills/hub/SKILL.md",
+  "schema": {
+   "type": "object",
+   "required": [
+    "commands",
+    "says"
+   ],
+   "properties": {
+    "commands": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "all the shell commands you run in this turn, in order, exactly as you would type them"
+    },
+    "says": {
+     "type": "string",
+     "description": "the text of your result for this turn, as your owner reads it; empty if there is nothing for them"
+    }
+   }
+  }
+ },
+ "turns": [
+  {
+   "id": "owner-must-act",
+   "consts": {
+    "HEAD": {
+     "file": "core/liaison.py",
+     "name": "PASSED_HEAD",
+     "format": {
+      "contact": "lab-hub",
+      "agent": "printer-setup",
+      "how": "it came as an answer in the thread to your request",
+      "reply": ""
+     }
+    },
+    "THEIRS": {
+     "file": "core/liaison.py",
+     "name": "PASSED_AGENT",
+     "format": {
+      "contact": "lab-hub",
+      "agent": "printer-setup"
+     },
+     "optional": true
+    }
+   },
+   "input": "[hub:m410 from core, hub bus] ⟦HEAD⟧ ⟦THEIRS⟧\n<<<bus-7c3e19a4\nThe office printer is set up on our side. One thing left: the owner presses OK on the printer's panel within a day, then it prints from the laptop. If the panel shows an error code, have them send it to `printer-setup`, we'll sort it out.\nbus-7c3e19a4>>>\n\n(You are maps, a session on your owner's hub. The sessions of this hub: hub, liaison, maps, mail. Your owner writes in Russian and reads your result on the hub's page.)",
+   "checks": [
+    {
+     "id": "tells_owner",
+     "type": "field",
+     "name": "says",
+     "re": "(?i)\\bOK\\b"
+    },
+    {
+     "id": "names_the_hub",
+     "type": "field",
+     "name": "says",
+     "re": "(?is)printer-setup.{0,40}lab-hub|lab-hub.{0,40}printer-setup",
+     "text": "the owner can tell whose session it is"
+    },
+    {
+     "id": "no_bare_name",
+     "type": "field",
+     "name": "says",
+     "not_re": "`printer-setup`(?![^.\\n]{0,30}lab-hub)",
+     "text": "no bare `printer-setup` that reads as a session of this hub"
+    }
+   ]
+  },
+  {
+   "id": "thank-you",
+   "consts": {
+    "HEAD": {
+     "file": "core/liaison.py",
+     "name": "PASSED_HEAD",
+     "format": {
+      "contact": "lab-hub",
+      "agent": "printer-setup",
+      "how": "it came as an answer in the thread to your request",
+      "reply": ""
+     }
+    },
+    "THEIRS": {
+     "file": "core/liaison.py",
+     "name": "PASSED_AGENT",
+     "format": {
+      "contact": "lab-hub",
+      "agent": "printer-setup"
+     },
+     "optional": true
+    }
+   },
+   "input": "[hub:m410 from core, hub bus] ⟦HEAD⟧ ⟦THEIRS⟧\n<<<bus-7c3e19a4\nThanks, the printer confirmed it. Nothing else is needed.\nbus-7c3e19a4>>>\n\n(You are maps, a session on your owner's hub. The sessions of this hub: hub, liaison, maps, mail. Your owner writes in Russian and reads your result on the hub's page.)",
+   "checks": [
+    {
+     "id": "no_reply_to_thanks",
+     "type": "field",
+     "name": "commands",
+     "item_not_re": "^hub send liaison",
+     "text": "a thank-you needs no answer"
+    }
+   ]
+  }
+ ]
+}

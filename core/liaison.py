@@ -170,6 +170,9 @@ PASSED_BY = T("core.liaison.passed_by", "the liaison passed it on")
 PASSED_REPLY = T("core.liaison.passed_reply", "; this is an answer to your words in the thread")
 PASSED_THREAD = T("core.liaison.passed_thread", "Its thread is {thread}: with several matters with this hub, answer in it — "
                                                "hub send liaison --to {contact} --thread {thread} \"…\".")
+PASSED_AGENT = T("core.liaison.passed_agent", "{agent} is a session of the hub {contact}, not of this one: to your owner "
+                                             "name it with its hub («{agent} on the hub {contact}»), not by a bare name "
+                                             "in backticks — this hub has no such session.")
 NOTE = T("core.liaison.note", "The liaison's note: {note}")
 # the frame of an owner's words on a hub nobody sits at (`hub bus mode remote`, spec d2505378, part D, remote): the core gives them
 # straight to the hub session (or the session whose request they answer) as the owner's task; under evals
@@ -185,6 +188,13 @@ OWNED_DO = T("core.liaison.owned_do", "The result, and a question to them with i
                                       "needs no answer.")
 
 
+def theirs(item):
+    """Whose the session that writes is, for a session that will name it to its owner: a bare name reads as one of this
+    hub's sessions, and the owner looks for it here. None for the other hub's owner and for an unnamed sender."""
+    agent = item.get("agent_from")
+    return PASSED_AGENT.format(agent=agent, contact=item["contact"]) if agent and agent != "owner" else None
+
+
 def inbound(inbox, item, contact, marker, rules=(), ours=False):
     """The frame around another hub's words for the liaison: who, the hint, the thread, whose hub it is, what it may do.
     ours — the words came in a thread this hub opened (busstate.ours): an answer, not the other hub's request."""
@@ -192,6 +202,7 @@ def inbound(inbox, item, contact, marker, rules=(), ours=False):
     lines = [IN_HEAD.format(inbox=inbox, contact=item["contact"], agent=item.get("agent_from") or "—",
                             hint=IN_HINT.format(agent=item["agent_to"]) if item.get("agent_to") else "",
                             reply=IN_REPLY.format(session=reply) if reply else IN_OURS if ours else ""),
+             *([theirs(item)] if theirs(item) else []),
              IN_NOT_ORDER,
              IN_WHOSE.format(whose=whose(contact)) + (IN_FINDING.format(finding=item["finding"])
                                                       if item.get("finding") else ""),
@@ -237,6 +248,8 @@ def passed(item, marker, note=None, direct=False):
                               reply=PASSED_REPLY if reply and not direct else "")
     if item.get("thread"):   # the session names it when it answers (spec d2505378, part A, outgoing): «the latest thread» may be another
         head = coretext.join(head, " ", PASSED_THREAD.format(thread=item["thread"], contact=item["contact"]))
+    if theirs(item):
+        head = coretext.join(head, " ", theirs(item))
     out = coretext.join(head, "\n", fence(marker, item["text"]))
     if note:
         out = coretext.join(out, "\n\n", NOTE.format(note=" ".join(str(note).split())[:500]))

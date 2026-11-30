@@ -5,6 +5,12 @@ An item from someone else's PR ends with thanks: "— thanks: @login".
 The "### For sessions" subsection under a date is what changed for the sessions themselves (commands, rules): the core
 attaches to each session's next message only what it has not seen yet; the page does not show it.
 
+## 2026-11-30
+- A session that tells you about a message from another hub names the session that wrote it together with that hub
+  ("tiles on the hub maps-hub"), not by a bare name such as `tiles`: before, you looked for that session on your own
+  hub and found none. The core's frame around another hub's words now says whose session it is. Takes effect after
+  `hub restart`.
+
 ## 2026-11-29
 - The app for Intel Macs now carries the same `cryptography` library as the other platforms (50.0.2 with OpenSSL
   4.0.3) instead of 48.0.1, which has known advisories (in parts the hub does not call: PKCS#7 decryption and X.509
